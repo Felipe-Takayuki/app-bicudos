@@ -30,6 +30,7 @@ void main() {
       expect(AppConfig.environment, equals('development'));
       expect(AppConfig.isDevelopment, isTrue);
       expect(AppConfig.isProduction, isFalse);
+      expect(AppConfig.allowRegistration, isFalse);
     });
 
     test('ApiConstants should reflect AppConfig defaults', () {
@@ -42,6 +43,7 @@ void main() {
 APP_ENV=production
 APP_NAME=AgroGeo Monitor Pro
 ENABLE_LOGGING=false
+ALLOW_REGISTRATION=true
 API_BASE_URL=https://api.fazenda.com.br/v1
 API_BASE_URL_ANDROID=https://api.fazenda.com.br/v1
 API_TIMEOUT_SECONDS=30
@@ -64,6 +66,7 @@ SYNC_AUTO_ENABLED=true
       expect(AppConfig.isDevelopment, isFalse);
       expect(AppConfig.appName, equals('AgroGeo Monitor Pro'));
       expect(AppConfig.enableLogging, isFalse);
+      expect(AppConfig.allowRegistration, isTrue);
       expect(AppConfig.apiBaseUrl, equals('https://api.fazenda.com.br/v1'));
       expect(AppConfig.apiTimeoutSeconds, equals(30));
       expect(AppConfig.apiConnectTimeout, equals(const Duration(seconds: 30)));

@@ -90,6 +90,9 @@ class AppConfig {
   /// Se logs detalhados de rede/serviços devem ser impressos no console
   static bool get enableLogging => _getBool('ENABLE_LOGGING', true);
 
+  /// Se o auto-cadastro público está habilitado na tela de login
+  static bool get allowRegistration => _getBool('ALLOW_REGISTRATION', false);
+
   // ---------------------------------------------------------------------------
   // 2. API BACKEND & SINCRONIZAÇÃO
   // ---------------------------------------------------------------------------
@@ -129,7 +132,7 @@ class AppConfig {
       );
 
   /// Identificador User-Agent para requisições de tiles
-  static String get mapUserAgent => _getString('MAP_USER_AGENT', 'com.agro.monitoramento');
+  static String get mapUserAgent => _getString('MAP_USER_AGENT', 'io.fdevs.bicudos');
 
   /// Latitude padrão para o centro da fazenda/talhão quando não houver GPS
   static double get mapDefaultLat => _getDouble('MAP_DEFAULT_LAT', -15.7942);
