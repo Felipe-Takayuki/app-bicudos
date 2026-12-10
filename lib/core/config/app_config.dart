@@ -85,7 +85,7 @@ class AppConfig {
   static bool get isDevelopment => environment.toLowerCase() == 'development';
 
   /// Nome de exibição da aplicação
-  static String get appName => _getString('APP_NAME', 'Monitoramento de Pragas & QGIS');
+  static String get appName => _getString('APP_NAME', 'Bicudos');
 
   /// Se logs detalhados de rede/serviços devem ser impressos no console
   static bool get enableLogging => _getBool('ENABLE_LOGGING', true);
