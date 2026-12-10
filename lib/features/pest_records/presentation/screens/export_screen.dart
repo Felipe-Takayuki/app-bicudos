@@ -7,6 +7,7 @@ import '../../../../core/utils/qgis_helper.dart';
 import '../../domain/models/pest_record.dart';
 import '../providers/pest_records_provider.dart';
 import 'add_edit_record_screen.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class ExportScreen extends ConsumerStatefulWidget {
   const ExportScreen({super.key});
@@ -53,14 +54,14 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(result.message ?? 'Pronto para compartilhar!'),
-              backgroundColor: AppColors.primary,
+              backgroundColor: context.pal.brand,
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(result.message ?? 'Erro ao exportar.'),
-              backgroundColor: Colors.red,
+              backgroundColor: context.pal.danger,
             ),
           );
         }
@@ -70,7 +71,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Falha na exportação: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.pal.danger,
           ),
         );
       }
@@ -101,8 +102,8 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
             context: context,
             builder: (ctx) => AlertDialog(
               title: Row(
-                children: const [
-                  Icon(Icons.check_circle, color: AppColors.primary),
+                children: [
+                  Icon(Icons.check_circle, color: context.pal.brand),
                   SizedBox(width: 8),
                   Text('Arquivo Salvo!'),
                 ],
@@ -116,13 +117,13 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
+                      color: context.pal.well,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.grey.shade300),
+                      border: Border.all(color: context.pal.border),
                     ),
                     child: SelectableText(
                       result.filePath ?? '',
-                      style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                      style: const TextStyle(fontFamily: AppFonts.mono, fontSize: 12),
                     ),
                   ),
                 ],
@@ -148,7 +149,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(result.message ?? 'Erro ao salvar.'),
-              backgroundColor: Colors.red,
+              backgroundColor: context.pal.danger,
             ),
           );
         }
@@ -158,7 +159,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Falha ao salvar: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.pal.danger,
           ),
         );
       }
@@ -179,18 +180,18 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
     Clipboard.setData(ClipboardData(text: content));
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Dados copiados para a área de transferência!'),
-        backgroundColor: AppColors.primary,
+        backgroundColor: context.pal.brand,
       ),
     );
   }
 
   void _showEmptySnackBar() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Nenhum registro disponível para exportação.'),
-        backgroundColor: Colors.orange,
+        backgroundColor: context.pal.gold,
       ),
     );
   }
@@ -209,9 +210,9 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
         title: const Text('Exportar para QGIS & SIG'),
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: Colors.white,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
+          indicatorColor: context.pal.brand,
+          labelColor: context.pal.brand,
+          unselectedLabelColor: context.pal.textSecondary,
           tabs: const [
             Tab(icon: Icon(Icons.file_upload_outlined), text: 'Exportar'),
             Tab(icon: Icon(Icons.menu_book), text: 'Tutorial QGIS'),
@@ -244,10 +245,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
+                  color: context.pal.brand.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.layers_clear_outlined, size: 56, color: AppColors.primary),
+                child: Icon(Icons.layers_clear_outlined, size: 56, color: context.pal.brand),
               ),
               const SizedBox(height: 20),
               const Text(
@@ -258,7 +259,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
               Text(
                 'Cadastre seus primeiros pontos de monitoramento no campo para poder gerar e exportar arquivos compatíveis com o QGIS.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                style: TextStyle(color: context.pal.textSecondary, fontSize: 14),
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(
@@ -284,13 +285,13 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.08),
+            color: context.pal.brand.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+            border: Border.all(color: context.pal.brand.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
-              const Icon(Icons.info_outline, color: AppColors.primary, size: 28),
+              Icon(Icons.info_outline, color: context.pal.brand, size: 28),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -298,10 +299,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
                   children: [
                     Text(
                       'Pronto para exportar ${recordsToExport.length} pontos',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
-                        color: AppColors.primaryDark,
+                        color: context.pal.brandDeep,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -309,7 +310,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
                       'Arquivos com coordenadas GPS (WGS84), quantidades de pragas e compatibilidade total com o QGIS.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade700,
+                        color: context.pal.textSecondary,
                       ),
                     ),
                   ],
@@ -326,7 +327,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
             title: const Text('Exportar apenas registros filtrados'),
             subtitle: Text('$filteredCount registros filtrados de um total de $totalCount'),
             value: _exportFilteredOnly,
-            activeThumbColor: AppColors.primary,
+            activeThumbColor: context.pal.brand,
             onChanged: (val) => setState(() => _exportFilteredOnly = val),
             contentPadding: EdgeInsets.zero,
           ),
@@ -345,10 +346,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
           format: ExportFormat.qgisPackage,
           title: 'Pacote QGIS Completo (.geojson + .qml)',
           badge: 'RECOMENDADO',
-          badgeColor: AppColors.primary,
+          badgeColor: context.pal.brand,
           subtitle: 'Exporta os dados espaciais GeoJSON com estilo QML para carregar círculos graduados por quantidade.',
           icon: Icons.layers,
-          iconColor: AppColors.primary,
+          iconColor: context.pal.brand,
         ),
         const SizedBox(height: 10),
 
@@ -357,10 +358,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
           format: ExportFormat.geoJson,
           title: 'GeoJSON (.geojson)',
           badge: 'PADRÃO OGC',
-          badgeColor: Colors.blue.shade700,
+          badgeColor: context.pal.info,
           subtitle: 'Formato padrão para SIGs modernos. Arraste direto para o QGIS.',
           icon: Icons.public,
-          iconColor: Colors.blue.shade700,
+          iconColor: context.pal.info,
         ),
         const SizedBox(height: 10),
 
@@ -369,10 +370,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
           format: ExportFormat.csv,
           title: 'Tabela CSV (.csv)',
           badge: 'PLANILHA / SIG',
-          badgeColor: Colors.orange.shade800,
+          badgeColor: context.pal.gold,
           subtitle: 'Compatível com Excel e QGIS com coluna de geometria WKT.',
           icon: Icons.table_view,
-          iconColor: Colors.orange.shade800,
+          iconColor: context.pal.gold,
         ),
         const SizedBox(height: 10),
 
@@ -381,10 +382,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
           format: ExportFormat.kml,
           title: 'Google Earth / KML (.kml)',
           badge: '3D / EARTH',
-          badgeColor: Colors.teal.shade700,
+          badgeColor: context.pal.sugarcane,
           subtitle: 'Abra no Google Earth ou QGIS com balões informativos estilizados por severidade.',
           icon: Icons.map_outlined,
-          iconColor: Colors.teal.shade700,
+          iconColor: context.pal.sugarcane,
         ),
         const SizedBox(height: 20),
 
@@ -394,10 +395,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
           child: ElevatedButton.icon(
             onPressed: _isExporting ? null : () => _handleShare(recordsToExport),
             icon: _isExporting
-                ? const SizedBox(
+                ? SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                    child: CircularProgressIndicator(color: context.pal.onBrand, strokeWidth: 2),
                   )
                 : const Icon(Icons.share),
             label: Text(
@@ -416,8 +417,8 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
                 icon: const Icon(Icons.save_alt, size: 18),
                 label: const Text('Salvar no Aparelho'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
+                  foregroundColor: context.pal.brand,
+                  side: BorderSide(color: context.pal.brand),
                 ),
               ),
             ),
@@ -428,8 +429,8 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
                 icon: const Icon(Icons.copy, size: 18),
                 label: const Text('Copiar Dados'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.blue.shade700,
-                  side: BorderSide(color: Colors.blue.shade700),
+                  foregroundColor: context.pal.info,
+                  side: BorderSide(color: context.pal.info),
                 ),
               ),
             ),
@@ -457,17 +458,17 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: context.pal.card,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
-            color: isSelected ? AppColors.primary : Colors.grey.shade300,
+            color: isSelected ? context.pal.brand : context.pal.borderStrong,
             width: isSelected ? 2 : 1,
           ),
           boxShadow: [
             BoxShadow(
               color: isSelected
-                  ? AppColors.primary.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.02),
+                  ? context.pal.brand.withValues(alpha: 0.08)
+                  : context.pal.ink.withValues(alpha: 0.02),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -478,7 +479,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
           children: [
             Icon(
               isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: isSelected ? AppColors.primary : Colors.grey.shade400,
+              color: isSelected ? context.pal.brand : context.pal.borderStrong,
               size: 22,
             ),
             const SizedBox(width: 8),
@@ -523,7 +524,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey.shade700,
+                      color: context.pal.textSecondary,
                       height: 1.3,
                     ),
                   ),
@@ -543,20 +544,20 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.amber.shade50,
+            color: context.pal.goldTint,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.amber.shade400),
+            border: Border.all(color: context.pal.goldBorder),
           ),
           child: Row(
             children: [
-              Icon(Icons.lightbulb_outline, color: Colors.amber.shade900),
+              Icon(Icons.lightbulb_outline, color: context.pal.brandDeep),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'Como visualizar os pontos e a quantidade de insetos no QGIS:',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Colors.amber.shade900,
+                    color: context.pal.brandDeep,
                     fontSize: 13,
                   ),
                 ),
@@ -598,10 +599,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.12),
+                color: context.pal.brand.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check_circle, color: AppColors.primary, size: 20),
+              child: Icon(Icons.check_circle, color: context.pal.brand, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -620,7 +621,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> with SingleTickerPr
                     step.description,
                     style: TextStyle(
                       fontSize: 13,
-                      color: Colors.grey.shade800,
+                      color: context.pal.text,
                       height: 1.35,
                     ),
                   ),

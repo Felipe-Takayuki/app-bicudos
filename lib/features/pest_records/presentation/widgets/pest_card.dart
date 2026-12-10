@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/models/pest_record.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class PestCard extends StatelessWidget {
   final PestRecord record;
@@ -20,7 +22,7 @@ class PestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final severityColor = AppColors.getSeverityColor(record.quantity);
+    final severityColor = context.pal.severityColor(record.quantity);
     final severityLabel = AppColors.getSeverityLabel(record.quantity);
 
     final titleText = pointNumber != null ? 'Ponto $pointNumber' : record.pestName;
@@ -31,7 +33,7 @@ class PestCard extends StatelessWidget {
     return Card(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Padding(
           padding: const EdgeInsets.all(14.0),
           child: Column(
@@ -72,7 +74,7 @@ class PestCard extends StatelessWidget {
                           subtitleText,
                           style: TextStyle(
                             fontSize: 13,
-                            color: Colors.grey.shade600,
+                            color: context.pal.textSecondary,
                             fontWeight: FontWeight.w500,
                           ),
                           maxLines: 1,
@@ -87,7 +89,7 @@ class PestCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: severityColor,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       boxShadow: [
                         BoxShadow(
                           color: severityColor.withValues(alpha: 0.3),
@@ -100,16 +102,12 @@ class PestCard extends StatelessWidget {
                       children: [
                         Text(
                           '${record.quantity}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: AppTheme.mono(size: 18, weight: FontWeight.w700, color: context.pal.onSeverity),
                         ),
                         Text(
                           severityLabel,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: context.pal.onSeverity,
                             fontSize: 9,
                             fontWeight: FontWeight.w600,
                           ),
@@ -126,24 +124,24 @@ class PestCard extends StatelessWidget {
               // Bottom Row: Date, GPS, and Actions
               Row(
                 children: [
-                  Icon(Icons.calendar_today, size: 13, color: Colors.grey.shade600),
+                  Icon(Icons.calendar_today, size: 13, color: context.pal.textSecondary),
                   const SizedBox(width: 4),
                   Text(
                     record.formattedDate,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey.shade600,
+                      color: context.pal.textSecondary,
                     ),
                   ),
                   const Spacer(),
-                  const Icon(Icons.location_on, size: 14, color: AppColors.primary),
+                  Icon(Icons.location_on, size: 14, color: context.pal.brand),
                   const SizedBox(width: 2),
                   Text(
                     '${record.latitude.toStringAsFixed(4)}, ${record.longitude.toStringAsFixed(4)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      fontFamily: 'monospace',
-                      color: AppColors.primary,
+                      fontFamily: AppFonts.mono,
+                      color: context.pal.brand,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -160,21 +158,21 @@ class PestCard extends StatelessWidget {
                         }
                       },
                       itemBuilder: (context) => [
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'edit',
                           child: Row(
                             children: [
-                              Icon(Icons.edit, size: 18, color: Colors.blue),
+                              Icon(Icons.edit, size: 18, color: context.pal.info),
                               SizedBox(width: 8),
                               Text('Editar'),
                             ],
                           ),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(Icons.delete, size: 18, color: Colors.red),
+                              Icon(Icons.delete, size: 18, color: context.pal.danger),
                               SizedBox(width: 8),
                               Text('Excluir'),
                             ],

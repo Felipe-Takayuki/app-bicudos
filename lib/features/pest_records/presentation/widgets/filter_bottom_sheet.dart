@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../providers/pest_records_provider.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class FilterBottomSheet extends ConsumerStatefulWidget {
   const FilterBottomSheet({super.key});
@@ -35,17 +36,6 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
       initialDateRange: _startDate != null && _endDate != null
           ? DateTimeRange(start: _startDate!, end: _endDate!)
           : null,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.primary,
-              onPrimary: Colors.white,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
 
     if (picked != null) {
@@ -69,9 +59,9 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
         top: 20,
         bottom: MediaQuery.of(context).viewInsets.bottom + 20,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: context.pal.elevated,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -116,19 +106,19 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade300),
+                  border: Border.all(color: context.pal.border),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.date_range, color: AppColors.primary),
+                    Icon(Icons.date_range, color: context.pal.brand),
                     const SizedBox(width: 10),
                     Text(
                       _startDate != null && _endDate != null
                           ? '${DateFormat('dd/MM/yy').format(_startDate!)} até ${DateFormat('dd/MM/yy').format(_endDate!)}'
                           : 'Todas as datas',
                       style: TextStyle(
-                        color: _startDate != null ? Colors.black87 : Colors.grey.shade600,
+                        color: _startDate != null ? context.pal.text : context.pal.textSecondary,
                         fontWeight: _startDate != null ? FontWeight.w600 : FontWeight.normal,
                       ),
                     ),
@@ -157,9 +147,9 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
               initialValue: _selectedPest,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Todas as pragas',
-                prefixIcon: Icon(Icons.bug_report, color: AppColors.primary),
+                prefixIcon: Icon(Icons.bug_report, color: context.pal.brand),
               ),
               isExpanded: true,
               items: [

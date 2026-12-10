@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/models/pest_record.dart';
 import '../providers/pest_records_provider.dart';
 import 'add_edit_record_screen.dart';
 import 'record_detail_screen.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class MapViewScreen extends ConsumerStatefulWidget {
   final PestRecord? initialSelectedRecord;
@@ -127,7 +129,7 @@ class _MapViewScreenState extends ConsumerState<MapViewScreen> {
               if (_showProportionalCircles)
                 CircleLayer(
                   circles: records.map((r) {
-                    final color = AppColors.getSeverityColor(r.quantity);
+                    final color = context.pal.severityColor(r.quantity);
                     final radius = (10.0 + (r.quantity * 0.8)).clamp(12.0, 45.0);
 
                     return CircleMarker(
@@ -145,7 +147,7 @@ class _MapViewScreenState extends ConsumerState<MapViewScreen> {
               MarkerLayer(
                 markers: records.map((r) {
                   final isSelected = _selectedRecord?.id == r.id;
-                  final severityColor = AppColors.getSeverityColor(r.quantity);
+                  final severityColor = context.pal.severityColor(r.quantity);
                   final pointNum = pointNumbers[r.id];
 
                   return Marker(
@@ -168,7 +170,7 @@ class _MapViewScreenState extends ConsumerState<MapViewScreen> {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.3),
+                              color: context.pal.ink.withValues(alpha: 0.3),
                               blurRadius: isSelected ? 8 : 4,
                               offset: const Offset(0, 2),
                             ),
@@ -183,7 +185,7 @@ class _MapViewScreenState extends ConsumerState<MapViewScreen> {
                                 Text(
                                   'P$pointNum',
                                   style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.95),
+                                    color: context.pal.onSeverity.withValues(alpha: 0.95),
                                     fontSize: isSelected ? 11 : 9,
                                     fontWeight: FontWeight.w600,
                                     height: 1.0,
@@ -191,12 +193,11 @@ class _MapViewScreenState extends ConsumerState<MapViewScreen> {
                                 ),
                               Text(
                                 '${r.quantity}',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: isSelected ? 13 : 11,
-                                  fontWeight: FontWeight.bold,
-                                  height: 1.1,
-                                ),
+                                style: AppTheme.mono(
+                                  size: isSelected ? 13 : 11,
+                                  weight: FontWeight.w700,
+                                  color: context.pal.onSeverity,
+                                ).copyWith(height: 1.1),
                               ),
                             ],
                           ),
@@ -248,7 +249,7 @@ class _MapViewScreenState extends ConsumerState<MapViewScreen> {
   }
 
   Widget _buildSelectedRecordCard(PestRecord record, int? pointNumber) {
-    final severityColor = AppColors.getSeverityColor(record.quantity);
+    final severityColor = context.pal.severityColor(record.quantity);
 
     final titleText = pointNumber != null ? 'Ponto $pointNumber' : record.pestName;
     final subtitleText = pointNumber != null
@@ -292,7 +293,7 @@ class _MapViewScreenState extends ConsumerState<MapViewScreen> {
                         subtitleText,
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade600,
+                          color: context.pal.textSecondary,
                         ),
                       ),
                     ],
@@ -306,8 +307,8 @@ class _MapViewScreenState extends ConsumerState<MapViewScreen> {
                   ),
                   child: Text(
                     '${record.quantity} un',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.pal.onSeverity,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),
@@ -374,11 +375,12 @@ class PositionTileLegend extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(12),
+          color: context.pal.card.withValues(alpha: 0.92),
+          border: Border.all(color: context.pal.borderStrong),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
+              color: context.pal.ink.withValues(alpha: 0.15),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -396,10 +398,10 @@ class PositionTileLegend extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            _buildLegendItem(AppColors.severityLow, '1 - 5 (Baixa)'),
-            _buildLegendItem(AppColors.severityMedium, '6 - 15 (Média)'),
-            _buildLegendItem(AppColors.severityHigh, '16 - 30 (Alta)'),
-            _buildLegendItem(AppColors.severityCritical, '> 30 (Crítica)'),
+            _buildLegendItem(context.pal.severityLow, '1 - 5 (Baixa)'),
+            _buildLegendItem(context.pal.severityMedium, '6 - 15 (Média)'),
+            _buildLegendItem(context.pal.severityHigh, '16 - 30 (Alta)'),
+            _buildLegendItem(context.pal.severityCritical, '> 30 (Crítica)'),
           ],
         ),
       ),

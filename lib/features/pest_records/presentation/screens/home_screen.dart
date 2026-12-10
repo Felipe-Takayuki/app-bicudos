@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/config/app_config.dart';
+import '../../../../core/widgets/bicudos_logo.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../providers/pest_records_provider.dart';
@@ -12,6 +13,9 @@ import 'add_edit_record_screen.dart';
 import 'export_screen.dart';
 import 'map_view_screen.dart';
 import 'record_detail_screen.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/theme_provider.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -53,7 +57,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: const Text('Cancelar'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            style: ElevatedButton.styleFrom(backgroundColor: context.pal.danger),
             onPressed: () async {
               Navigator.pop(ctx);
               await ref.read(pestRecordsProvider.notifier).clearAll();
@@ -86,7 +90,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: const Text('Cancelar'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+              style: ElevatedButton.styleFrom(backgroundColor: context.pal.brand),
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Fazer Login'),
             ),
@@ -112,7 +116,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           content: Text(
             '☁️ ${result.message} (${result.syncedToServer} enviados, ${result.receivedFromServer} recebidos)',
           ),
-          backgroundColor: AppColors.primary,
+          backgroundColor: context.pal.brand,
         ),
       );
     } else {
@@ -120,7 +124,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('⚠️ $err'),
-          backgroundColor: Colors.red.shade700,
+          backgroundColor: context.pal.danger,
         ),
       );
     }
@@ -145,10 +149,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   CircleAvatar(
                     radius: 24,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                    backgroundColor: context.pal.brand.withValues(alpha: 0.15),
                     child: Icon(
                       authState.isAuthenticated ? Icons.person : Icons.cloud_off,
-                      color: AppColors.primary,
+                      color: context.pal.brand,
                       size: 28,
                     ),
                   ),
@@ -167,7 +171,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           authState.isAuthenticated
                               ? '${authState.user!.roleDisplayName} • ${authState.user!.email}'
                               : 'Os dados estão salvos apenas neste aparelho.',
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          style: TextStyle(fontSize: 12, color: context.pal.textSecondary),
                         ),
                       ],
                     ),
@@ -175,10 +179,52 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
               const Divider(height: 28),
+              Consumer(
+                builder: (_, ref, _) {
+                  final mode = ref.watch(themeModeProvider);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('APARÊNCIA', style: AppTheme.eyebrow()),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<ThemeMode>(
+                            showSelectedIcon: false,
+                            segments: const [
+                              ButtonSegment(
+                                value: ThemeMode.system,
+                                icon: Icon(Icons.brightness_auto_outlined, size: 18),
+                                label: Text('Sistema'),
+                              ),
+                              ButtonSegment(
+                                value: ThemeMode.light,
+                                icon: Icon(Icons.light_mode_outlined, size: 18),
+                                label: Text('Claro'),
+                              ),
+                              ButtonSegment(
+                                value: ThemeMode.dark,
+                                icon: Icon(Icons.dark_mode_outlined, size: 18),
+                                label: Text('Escuro'),
+                              ),
+                            ],
+                            selected: {mode},
+                            onSelectionChanged: (s) =>
+                                ref.read(themeModeProvider.notifier).setMode(s.first),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const Divider(height: 20),
               if (authState.isAuthenticated) ...[
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.sync, color: AppColors.primary),
+                  leading: Icon(Icons.sync, color: context.pal.brand),
                   title: const Text('Sincronizar com a Nuvem'),
                   subtitle: const Text('Enviar registros locais e receber dados atualizados'),
                   onTap: () {
@@ -188,8 +234,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.logout, color: Colors.red),
-                  title: const Text('Sair da Conta', style: TextStyle(color: Colors.red)),
+                  leading: Icon(Icons.logout, color: context.pal.danger),
+                  title: Text('Sair da Conta', style: TextStyle(color: context.pal.danger)),
                   onTap: () async {
                     Navigator.pop(ctx);
                     await ref.read(authProvider.notifier).logout();
@@ -203,12 +249,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ] else ...[
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.pal.brand,
+                    foregroundColor: context.pal.onBrand,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   icon: const Icon(Icons.login),
-                  label: const Text('Entrar ou Criar Conta'),
+                  label: Text(AppConfig.allowRegistration ? 'Entrar ou Criar Conta' : 'Entrar na Conta'),
                   onPressed: () {
                     Navigator.pop(ctx);
                     Navigator.push(
@@ -238,10 +284,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Monitoramento',
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: const BicudosLogo(size: 30),
         actions: [
           // Botão de Sincronização em Nuvem com animação de loading
           IconButton(
@@ -249,10 +292,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ? 'Sincronizando...'
                 : (authState.isAuthenticated ? 'Sincronizar com Nuvem' : 'Sincronização Offline'),
             icon: syncState.isSyncing
-                ? const SizedBox(
+                ? SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: context.pal.brand),
                   )
                 : Icon(
                     authState.isAuthenticated ? Icons.cloud_sync_outlined : Icons.cloud_outlined,
@@ -284,7 +327,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             tooltip: authState.isAuthenticated ? 'Perfil (${authState.user!.name})' : 'Conta / Login',
             icon: Badge(
               isLabelVisible: authState.isAuthenticated,
-              backgroundColor: Colors.greenAccent.shade700,
+              backgroundColor: context.pal.success,
               child: const Icon(Icons.account_circle_outlined),
             ),
             onPressed: _showUserSheet,
@@ -308,7 +351,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_outline, color: Colors.red, size: 48),
+                  Icon(Icons.error_outline, color: context.pal.danger, size: 48),
                   const SizedBox(height: 16),
                   Text('Erro ao carregar dados: $error'),
                   const SizedBox(height: 16),
@@ -330,13 +373,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: authState.isAuthenticated
-                          ? AppColors.primary.withValues(alpha: 0.08)
-                          : Colors.amber.shade50,
+                          ? context.pal.brand.withValues(alpha: 0.08)
+                          : context.pal.goldTint,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: authState.isAuthenticated
-                            ? AppColors.primary.withValues(alpha: 0.25)
-                            : Colors.amber.shade300,
+                            ? context.pal.brand.withValues(alpha: 0.25)
+                            : context.pal.goldBorder,
                       ),
                     ),
                     child: Row(
@@ -344,7 +387,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         Icon(
                           authState.isAuthenticated ? Icons.cloud_done : Icons.cloud_off,
                           size: 18,
-                          color: authState.isAuthenticated ? AppColors.primary : Colors.amber.shade800,
+                          color: authState.isAuthenticated ? context.pal.brand : context.pal.gold,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -356,8 +399,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: authState.isAuthenticated
-                                  ? AppColors.primary
-                                  : Colors.amber.shade900,
+                                  ? context.pal.brand
+                                  : context.pal.brandDeep,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -436,8 +479,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 child: Container(
                                   width: 10,
                                   height: 10,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.accent,
+                                  decoration: BoxDecoration(
+                                    color: context.pal.gold,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -554,13 +597,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Container(
                               padding: const EdgeInsets.all(20),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.1),
+                                color: context.pal.brand.withValues(alpha: 0.1),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.eco_outlined,
                                 size: 54,
-                                color: AppColors.primary,
+                                color: context.pal.brand,
                               ),
                             ),
                             const SizedBox(height: 18),
@@ -581,7 +624,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   : 'Tente alterar os termos da busca ou limpar os filtros aplicados.',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.grey.shade600,
+                                color: context.pal.textSecondary,
                               ),
                               textAlign: TextAlign.center,
                             ),

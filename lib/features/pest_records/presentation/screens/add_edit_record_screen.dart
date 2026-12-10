@@ -8,6 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../domain/models/pest_record.dart';
 import '../providers/location_provider.dart';
 import '../providers/pest_records_provider.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class AddEditRecordScreen extends ConsumerStatefulWidget {
   final PestRecord? recordToEdit;
@@ -79,10 +80,10 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(locState.errorMessage!),
-          backgroundColor: Colors.red.shade700,
+          backgroundColor: context.pal.danger,
           action: SnackBarAction(
             label: 'Tentar Novamente',
-            textColor: Colors.white,
+            textColor: context.pal.onBrand,
             onPressed: _fetchGps,
           ),
         ),
@@ -138,10 +139,10 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
                           point: pickedPoint,
                           width: 40,
                           height: 40,
-                          child: const Icon(
+                          child: Icon(
                             Icons.location_on,
                             size: 40,
-                            color: Colors.red,
+                            color: context.pal.danger,
                           ),
                         ),
                       ],
@@ -181,9 +182,9 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
 
     if (_latitude == null || _longitude == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Aguarde a captura do sinal GPS ou defina o ponto manualmente.'),
-          backgroundColor: Colors.red,
+          backgroundColor: context.pal.danger,
         ),
       );
       return;
@@ -251,10 +252,10 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
                 TextFormField(
                   controller: _pestNameController,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Nome da Praga',
                     hintText: 'Digite o nome da praga...',
-                    prefixIcon: Icon(Icons.bug_report_outlined, color: AppColors.primary),
+                    prefixIcon: Icon(Icons.bug_report_outlined, color: context.pal.brand),
                   ),
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
@@ -266,9 +267,9 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
                 // Only show previous user pest shortcuts if user has already entered any
                 if (userPests.isNotEmpty) ...[
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'Pragas utilizadas anteriormente:',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                    style: TextStyle(fontSize: 12, color: context.pal.textSecondary),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
@@ -310,10 +311,10 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
                         controller: _quantityController,
                         keyboardType: TextInputType.number,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                          color: context.pal.brand,
                         ),
                         decoration: const InputDecoration(
                           hintText: '0',
@@ -407,21 +408,21 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
     final hasLocation = _latitude != null && _longitude != null;
     final isFetching = locState.isLoading;
 
-    Color statusColor = Colors.grey;
+    Color statusColor = context.pal.textMuted;
     String statusText = 'GPS não capturado';
 
     if (hasLocation) {
       if (_isManualGps) {
-        statusColor = Colors.blue;
+        statusColor = context.pal.info;
         statusText = 'Ponto definido manualmente';
       } else if (_accuracy != null && _accuracy! <= 5) {
-        statusColor = AppColors.severityLow;
+        statusColor = context.pal.severityLow;
         statusText = 'GPS Excelente (±${_accuracy!.toStringAsFixed(1)}m)';
       } else if (_accuracy != null && _accuracy! <= 12) {
-        statusColor = AppColors.severityMedium;
+        statusColor = context.pal.severityMedium;
         statusText = 'GPS Bom (±${_accuracy!.toStringAsFixed(1)}m)';
       } else {
-        statusColor = AppColors.severityHigh;
+        statusColor = context.pal.severityHigh;
         statusText = 'GPS Moderado (±${_accuracy?.toStringAsFixed(1) ?? "?"}m)';
       }
     }
@@ -429,12 +430,12 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: context.pal.card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: statusColor.withValues(alpha: 0.5), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: context.pal.ink.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -447,13 +448,13 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
             children: [
               Icon(Icons.location_on, color: statusColor, size: 22),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Coordenadas GPS (WGS84)',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: context.pal.text,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -491,9 +492,9 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.grey.shade50,
+                color: context.pal.well,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: context.pal.border),
               ),
               child: Row(
                 children: [
@@ -504,7 +505,7 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
                         Text(
                           'Latitude: ${_latitude!.toStringAsFixed(6)}°',
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppFonts.mono,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -514,7 +515,7 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
                         Text(
                           'Longitude: ${_longitude!.toStringAsFixed(6)}°',
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppFonts.mono,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -527,7 +528,7 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
                     const SizedBox(width: 6),
                     Text(
                       'Alt: ${_altitude!.toStringAsFixed(0)}m',
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      style: TextStyle(fontSize: 12, color: context.pal.textSecondary),
                     ),
                   ],
                 ],
@@ -536,7 +537,7 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
           ] else ...[
             Text(
               'Aguardando fixação das coordenadas do sensor GPS do dispositivo...',
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+              style: TextStyle(color: context.pal.textSecondary, fontSize: 13),
             ),
           ],
           const SizedBox(height: 10),
@@ -551,8 +552,8 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
                     child: Text('Atualizar GPS'),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
+                    foregroundColor: context.pal.brand,
+                    side: BorderSide(color: context.pal.brand),
                   ),
                 ),
               ),
@@ -566,8 +567,8 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
                     child: Text('Ajustar no Mapa'),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.blue.shade700,
-                    side: BorderSide(color: Colors.blue.shade700),
+                    foregroundColor: context.pal.info,
+                    side: BorderSide(color: context.pal.info),
                   ),
                 ),
               ),
@@ -586,12 +587,12 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        color: context.pal.card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: context.pal.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: context.pal.ink.withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -602,7 +603,7 @@ class _AddEditRecordScreenState extends ConsumerState<AddEditRecordScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 20),
+              Icon(icon, color: context.pal.brand, size: 20),
               const SizedBox(width: 8),
               Text(
                 title,

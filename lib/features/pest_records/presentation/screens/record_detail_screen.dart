@@ -8,6 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../domain/models/pest_record.dart';
 import '../providers/pest_records_provider.dart';
 import 'add_edit_record_screen.dart';
+import '../../../../core/theme/app_palette.dart';
 
 class RecordDetailScreen extends ConsumerWidget {
   final PestRecord record;
@@ -31,7 +32,7 @@ class RecordDetailScreen extends ConsumerWidget {
             child: const Text('Cancelar'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            style: ElevatedButton.styleFrom(backgroundColor: context.pal.danger),
             onPressed: () async {
               Navigator.pop(ctx);
               await ref.read(pestRecordsProvider.notifier).deleteRecord(record.id);
@@ -61,7 +62,7 @@ class RecordDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final severityColor = AppColors.getSeverityColor(record.quantity);
+    final severityColor = context.pal.severityColor(record.quantity);
     final severityLabel = AppColors.getSeverityLabel(record.quantity);
 
     final titleText = pointNumber != null ? 'Ponto $pointNumber' : record.pestName;
@@ -121,10 +122,10 @@ class RecordDetailScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: context.pal.onSeverity.withValues(alpha: 0.25),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.bug_report, color: Colors.white, size: 32),
+                  child: Icon(Icons.bug_report, color: context.pal.onSeverity, size: 32),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -133,8 +134,8 @@ class RecordDetailScreen extends ConsumerWidget {
                     children: [
                       Text(
                         titleText,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: context.pal.onSeverity,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -143,7 +144,7 @@ class RecordDetailScreen extends ConsumerWidget {
                       Text(
                         subtitleText,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: context.pal.onSeverity.withValues(alpha: 0.9),
                           fontSize: 13,
                         ),
                       ),
@@ -153,7 +154,7 @@ class RecordDetailScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.pal.onSeverity,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(
@@ -169,7 +170,7 @@ class RecordDetailScreen extends ConsumerWidget {
                       Text(
                         'insetos',
                         style: TextStyle(
-                          color: Colors.grey.shade700,
+                          color: context.pal.textSecondary,
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                         ),
@@ -187,7 +188,7 @@ class RecordDetailScreen extends ConsumerWidget {
             height: 200,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: context.pal.border),
             ),
             clipBehavior: Clip.antiAlias,
             child: FlutterMap(
@@ -220,10 +221,10 @@ class RecordDetailScreen extends ConsumerWidget {
                       point: LatLng(record.latitude, record.longitude),
                       width: 40,
                       height: 40,
-                      child: const Icon(
+                      child: Icon(
                         Icons.location_on,
                         size: 40,
-                        color: Colors.red,
+                        color: context.pal.danger,
                       ),
                     ),
                   ],
@@ -234,30 +235,30 @@ class RecordDetailScreen extends ConsumerWidget {
           const SizedBox(height: 16),
 
           // Point Information Attributes
-          _buildInfoCard(
+          _buildInfoCard(context, 
             title: 'Informações do Registro',
             icon: Icons.event_note,
             rows: [
               if (pointNumber != null)
-                _buildInfoRow('Identificação', 'Ponto $pointNumber'),
-              _buildInfoRow('Praga Monitorada', record.pestName),
-              _buildInfoRow('Data e Hora da Coleta', record.formattedDate),
+                _buildInfoRow(context, 'Identificação', 'Ponto $pointNumber'),
+              _buildInfoRow(context, 'Praga Monitorada', record.pestName),
+              _buildInfoRow(context, 'Data e Hora da Coleta', record.formattedDate),
             ],
           ),
           const SizedBox(height: 16),
 
           // Spatial & GPS Attributes
-          _buildInfoCard(
+          _buildInfoCard(context, 
             title: 'Dados Geoespaciais (QGIS / SIG)',
             icon: Icons.map,
             rows: [
-              _buildInfoRow('Latitude', '${record.latitude.toStringAsFixed(6)}°'),
-              _buildInfoRow('Longitude', '${record.longitude.toStringAsFixed(6)}°'),
+              _buildInfoRow(context, 'Latitude', '${record.latitude.toStringAsFixed(6)}°'),
+              _buildInfoRow(context, 'Longitude', '${record.longitude.toStringAsFixed(6)}°'),
               if (record.altitude != null)
-                _buildInfoRow('Altitude', '${record.altitude!.toStringAsFixed(1)} m'),
+                _buildInfoRow(context, 'Altitude', '${record.altitude!.toStringAsFixed(1)} m'),
               if (record.accuracy != null)
-                _buildInfoRow('Precisão GPS', '±${record.accuracy!.toStringAsFixed(1)} m'),
-              _buildInfoRow(
+                _buildInfoRow(context, 'Precisão GPS', '±${record.accuracy!.toStringAsFixed(1)} m'),
+              _buildInfoRow(context, 
                 'WKT Geom',
                 record.wktPoint,
                 onCopy: () => _copyToClipboard(
@@ -272,7 +273,7 @@ class RecordDetailScreen extends ConsumerWidget {
 
           // Notes
           if (record.notes.isNotEmpty)
-            _buildInfoCard(
+            _buildInfoCard(context, 
               title: 'Observações de Campo',
               icon: Icons.notes,
               rows: [
@@ -291,7 +292,7 @@ class RecordDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoCard({
+  Widget _buildInfoCard(BuildContext context, {
     required String title,
     required IconData icon,
     required List<Widget> rows,
@@ -299,12 +300,12 @@ class RecordDetailScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        color: context.pal.card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: context.pal.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: context.pal.ink.withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -315,7 +316,7 @@ class RecordDetailScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 20),
+              Icon(icon, color: context.pal.brand, size: 20),
               const SizedBox(width: 8),
               Text(
                 title,
@@ -333,7 +334,7 @@ class RecordDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoRow(String label, String value, {VoidCallback? onCopy}) {
+  Widget _buildInfoRow(BuildContext context, String label, String value, {VoidCallback? onCopy}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Row(
@@ -344,7 +345,7 @@ class RecordDetailScreen extends ConsumerWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: Colors.grey.shade600,
+                color: context.pal.textSecondary,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
@@ -366,9 +367,9 @@ class RecordDetailScreen extends ConsumerWidget {
             InkWell(
               onTap: onCopy,
               borderRadius: BorderRadius.circular(8),
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                child: Icon(Icons.copy, size: 16, color: AppColors.primary),
+                child: Icon(Icons.copy, size: 16, color: context.pal.brand),
               ),
             ),
           ],

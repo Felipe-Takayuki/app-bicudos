@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_provider.dart';
 import 'features/pest_records/presentation/screens/home_screen.dart';
 
 void main() async {
@@ -17,14 +18,6 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Set system UI overlay style
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-    ),
-  );
-
   runApp(
     const ProviderScope(
       child: AgroPestApp(),
@@ -32,17 +25,17 @@ void main() async {
   );
 }
 
-class AgroPestApp extends StatelessWidget {
+class AgroPestApp extends ConsumerWidget {
   const AgroPestApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: AppConfig.isDevelopment,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.light,
+      themeMode: ref.watch(themeModeProvider),
       home: const HomeScreen(),
     );
   }
